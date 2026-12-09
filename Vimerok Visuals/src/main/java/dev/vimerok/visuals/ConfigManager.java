@@ -30,10 +30,11 @@ public class ConfigManager {
 
             settings.clear();
 
-            load(MAIN_CONFIG);
-            load(MODULE_CONFIG);
+            load(MAIN_CONFIG, "Vimerok");
+            load(MODULE_CONFIG, "Modules");
 
             System.out.println("[Vimerok] Configs loaded!");
+
         } catch (IOException e) {
             System.err.println("[Vimerok] Config error: " + e.getMessage());
         }
@@ -45,7 +46,7 @@ public class ConfigManager {
         }
     }
 
-    public static void load(Path path) throws IOException {
+    private static void load(Path path, String prefix) throws IOException {
         String section = "";
 
         for (String line : Files.readAllLines(path)) {
@@ -67,7 +68,7 @@ public class ConfigManager {
                 String key = line.substring(0, separator).trim();
                 String value = line.substring(separator + 1).trim();
 
-                settings.put(section + "." + key, value);
+                settings.put(prefix + "." + section + "." + key, value);
             }
         }
     }
@@ -93,6 +94,7 @@ public class ConfigManager {
 
     private static void saveFile(Path path, String prefix) {
         StringBuilder output = new StringBuilder();
+
         String currentSection = "";
 
         for (Map.Entry<String, String> entry : settings.entrySet()) {
@@ -103,9 +105,7 @@ public class ConfigManager {
             String remaining = entry.getKey().substring(prefix.length());
             String[] parts = remaining.split("\\.", 2);
 
-            if (parts.length != 2) {
-                continue;
-            }
+            if (parts.length != 2) continue;
 
             String section = parts[0];
 
