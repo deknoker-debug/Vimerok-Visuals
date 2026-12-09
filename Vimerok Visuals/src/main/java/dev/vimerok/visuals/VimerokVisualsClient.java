@@ -23,34 +23,27 @@ public class VimerokVisualsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
 
-        // Load configurations
         ConfigManager.init();
-
-        // Initialize modules
         ModuleManager.init();
 
-        // Register HUD
         ModuleList.register();
         Watermark.register();
 
-        // ClickGUI keybind
         clickGuiKey = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding(
                         "key.vimerok_visuals.clickgui",
                         InputUtil.Type.KEYSYM,
                         GLFW.GLFW_KEY_RIGHT_SHIFT,
-                        KeyBinding.Category.MISC
+                        "key.categories.misc"
                 )
         );
 
-        // Open ClickGUI
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (clickGuiKey.wasPressed()) {
                 client.setScreen(new ClickGuiScreen());
             }
         });
 
-        // Register commands
         ClientCommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess) -> {
                     dispatcher.register(
