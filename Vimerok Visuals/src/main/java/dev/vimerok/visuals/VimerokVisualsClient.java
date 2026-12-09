@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public class VimerokVisualsClient implements ClientModInitializer {
@@ -22,6 +21,7 @@ public class VimerokVisualsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
 
+        ModuleManager.init();
         ConfigManager.init();
 
         clickGuiKey = KeyBindingHelper.registerKeyBinding(
@@ -60,6 +60,6 @@ public class VimerokVisualsClient implements ClientModInitializer {
 
         ConfigCommands.register();
 
-        System.out.println("Vimerok Visuals loaded!");
+        System.out.println("[Vimerok] Visuals loaded!");
     }
 }
