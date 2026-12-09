@@ -1,0 +1,2 @@
+ConfigManager.init();
+ConfigCommands.register();
