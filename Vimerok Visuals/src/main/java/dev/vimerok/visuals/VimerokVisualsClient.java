@@ -6,9 +6,11 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+
 import org.lwjgl.glfw.GLFW;
 
 public class VimerokVisualsClient implements ClientModInitializer {
@@ -21,9 +23,16 @@ public class VimerokVisualsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
 
+        // Load configurations
         ConfigManager.init();
+
+        // Initialize modules
         ModuleManager.init();
 
+        // Register HUD
+        ModuleList.register();
+
+        // ClickGUI keybind
         clickGuiKey = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding(
                         "key.vimerok_visuals.clickgui",
@@ -33,33 +42,40 @@ public class VimerokVisualsClient implements ClientModInitializer {
                 )
         );
 
+        // Open ClickGUI
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (clickGuiKey.wasPressed()) {
                 client.setScreen(new ClickGuiScreen());
             }
         });
 
+        // Register commands
         ClientCommandRegistrationCallback.EVENT.register(
-                (dispatcher, registryAccess) ->
-                        dispatcher.register(
-                                ClientCommandManager.literal("vimerok")
-                                        .executes(context -> {
-                                            MinecraftClient client =
-                                                    MinecraftClient.getInstance();
+                (dispatcher, registryAccess) -> {
 
-                                            client.execute(() ->
-                                                    client.setScreen(
-                                                            new ClickGuiScreen()
-                                                    )
-                                            );
+                    dispatcher.register(
+                            ClientCommandManager.literal("vimerok")
+                                    .executes(context -> {
 
-                                            return 1;
-                                        })
-                        )
+                                        MinecraftClient client =
+                                                MinecraftClient.getInstance();
+
+                                        client.execute(() ->
+                                                client.setScreen(
+                                                        new ClickGuiScreen()
+                                                )
+                                        );
+
+                                        return 1;
+                                    })
+                    );
+                }
         );
 
         ConfigCommands.register();
 
-        System.out.println("[Vimerok] Loaded!");
+        System.out.println(
+                "[Vimerok] Visuals successfully loaded!"
+        );
     }
 }
