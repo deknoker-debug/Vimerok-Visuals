@@ -1,5 +1,39 @@
+
+name: Build Vimerok Visuals
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11'
+
+      - name: Build mod
+        working-directory: ./Vimerok Visuals
+        run: gradle build
+
       - name: Upload mod
         uses: actions/upload-artifact@v4
         with:
           name: Vimerok-Visuals
           path: Vimerok Visuals/build/libs/*.jar
+          
