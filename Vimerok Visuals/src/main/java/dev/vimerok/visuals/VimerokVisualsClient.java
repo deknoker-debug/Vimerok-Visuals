@@ -31,6 +31,7 @@ public class VimerokVisualsClient implements ClientModInitializer {
 
         // Register HUD
         ModuleList.register();
+        Watermark.register();
 
         // ClickGUI keybind
         clickGuiKey = KeyBindingHelper.registerKeyBinding(
@@ -52,11 +53,9 @@ public class VimerokVisualsClient implements ClientModInitializer {
         // Register commands
         ClientCommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess) -> {
-
                     dispatcher.register(
                             ClientCommandManager.literal("vimerok")
                                     .executes(context -> {
-
                                         MinecraftClient client =
                                                 MinecraftClient.getInstance();
 
