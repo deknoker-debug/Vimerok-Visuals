@@ -1,3 +1,4 @@
+
 package dev.vimerok.visuals;
 
 import java.util.ArrayList;
@@ -10,18 +11,14 @@ public class ModuleManager {
     public static void init() {
         modules.clear();
 
-        // Combat
         modules.add(new Module("TargetESP", Module.Category.COMBAT));
 
-        // Movement
         modules.add(new Module("Sprint", Module.Category.MOVEMENT));
         modules.add(new Module("SafeWalk", Module.Category.MOVEMENT));
 
-        // Render
         modules.add(new Module("FullBright", Module.Category.RENDER));
         modules.add(new Module("CustomCrosshair", Module.Category.RENDER));
 
-        // Misc
         modules.add(new Module("Notifications", Module.Category.MISC));
     }
 
