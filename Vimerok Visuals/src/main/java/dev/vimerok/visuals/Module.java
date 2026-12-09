@@ -10,6 +10,7 @@ public class Module {
     public Module(String name, Category category) {
         this.name = name;
         this.category = category;
+
         this.enabled = ConfigManager.getBoolean(
                 "Modules." + name,
                 false
@@ -29,7 +30,9 @@ public class Module {
     }
 
     public void setEnabled(boolean enabled) {
-        if (this.enabled == enabled) return;
+        if (this.enabled == enabled) {
+            return;
+        }
 
         this.enabled = enabled;
 
@@ -50,11 +53,15 @@ public class Module {
     }
 
     protected void onEnable() {
-        System.out.println("[Vimerok] " + name + " enabled");
+        System.out.println(
+                "[Vimerok] " + name + " enabled"
+        );
     }
 
     protected void onDisable() {
-        System.out.println("[Vimerok] " + name + " disabled");
+        System.out.println(
+                "[Vimerok] " + name + " disabled"
+        );
     }
 
     public enum Category {
