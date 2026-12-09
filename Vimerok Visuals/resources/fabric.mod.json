@@ -1,0 +1,23 @@
+
+{
+  "schemaVersion": 1,
+  "id": "vimerok_visuals",
+  "version": "${version}",
+  "name": "Vimerok Visuals",
+  "description": "Client-side visual enhancements for Minecraft.",
+  "authors": [
+    "Vimerok"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.vimerok.visuals.VimerokVisualsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
