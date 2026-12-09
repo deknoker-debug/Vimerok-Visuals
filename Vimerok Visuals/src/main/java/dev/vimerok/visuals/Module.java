@@ -1,3 +1,4 @@
+
 package dev.vimerok.visuals;
 
 public class Module {
@@ -9,7 +10,10 @@ public class Module {
     public Module(String name, Category category) {
         this.name = name;
         this.category = category;
-        this.enabled = false;
+        this.enabled = ConfigManager.getBoolean(
+                "Modules." + name,
+                false
+        );
     }
 
     public String getName() {
@@ -25,9 +29,7 @@ public class Module {
     }
 
     public void setEnabled(boolean enabled) {
-        if (this.enabled == enabled) {
-            return;
-        }
+        if (this.enabled == enabled) return;
 
         this.enabled = enabled;
 
