@@ -1,3 +1,4 @@
+
 package dev.vimerok.visuals;
 
 import net.minecraft.client.gui.DrawContext;
@@ -10,9 +11,23 @@ public class ClickGuiScreen extends Screen {
     private static final int BACKGROUND = 0xFF211A30;
     private static final int PANEL = 0xFF302541;
     private static final int WHITE = 0xFFFFFFFF;
+    private static final int GREEN = 0xFF9BE6BD;
+    private static final int RED = 0xFFE69BAE;
+
+    private Module.Category selectedCategory =
+            Module.Category.RENDER;
+
+    private int panelX;
+    private int panelY;
 
     public ClickGuiScreen() {
         super(Text.literal("Vimerok Visuals"));
+    }
+
+    @Override
+    protected void init() {
+        panelX = width / 2 - 190;
+        panelY = height / 2 - 110;
     }
 
     @Override
@@ -24,81 +39,136 @@ public class ClickGuiScreen extends Screen {
     ) {
         context.fill(0, 0, width, height, 0x99000000);
 
-        int x = width / 2 - 190;
-        int y = height / 2 - 110;
+        int x = panelX;
+        int y = panelY;
 
-        // Основное окно
         context.fill(x, y, x + 380, y + 220, BACKGROUND);
-
-        // Верхняя полоса
         context.fill(x, y, x + 380, y + 3, PURPLE);
 
-        // Заголовок
         context.drawText(
                 textRenderer,
                 "Vimerok Visuals",
-                x + 15,
-                y + 15,
-                WHITE,
-                false
+                x + 15, y + 15,
+                WHITE, false
         );
 
         context.drawText(
                 textRenderer,
                 "SOFT PURPLE EDITION",
-                x + 15,
-                y + 32,
-                PURPLE,
-                false
+                x + 15, y + 32,
+                PURPLE, false
         );
 
-        // Категории
-        String[] categories = {
-                "Combat",
-                "Movement",
-                "Render",
-                "Misc"
-        };
+        Module.Category[] categories = Module.Category.values();
 
         int categoryX = x + 15;
 
-        for (String category : categories) {
+        for (Module.Category category : categories) {
+
+            int color = selectedCategory == category
+                    ? PURPLE : PANEL;
+
             context.fill(
-                    categoryX,
-                    y + 65,
-                    categoryX + 82,
-                    y + 91,
-                    PANEL
+                    categoryX, y + 60,
+                    categoryX + 82, y + 86,
+                    color
             );
 
             context.drawCenteredTextWithShadow(
                     textRenderer,
-                    category,
+                    category.name(),
                     categoryX + 41,
-                    y + 74,
+                    y + 69,
                     WHITE
             );
 
             categoryX += 88;
         }
 
-        context.drawCenteredTextWithShadow(
-                textRenderer,
-                "Welcome to Vimerok!",
-                width / 2,
-                y + 145,
-                PURPLE
-        );
+        int moduleY = y + 105;
 
-        context.drawCenteredTextWithShadow(
-                textRenderer,
-                "ClickGUI Preview",
-                width / 2,
-                y + 165,
-                WHITE
-        );
+        for (Module module :
+                ModuleManager.getModules(selectedCategory)) {
+
+            int color = module.isEnabled() ? GREEN : RED;
+
+            context.fill(
+                    x + 15, moduleY,
+                    x + 365, moduleY + 22,
+                    PANEL
+            );
+
+            context.drawText(
+                    textRenderer,
+                    module.getName(),
+                    x + 25, moduleY + 7,
+                    WHITE, false
+            );
+
+            context.drawText(
+                    textRenderer,
+                    module.isEnabled() ? "ON" : "OFF",
+                    x + 330, moduleY + 7,
+                    color, false
+            );
+
+            moduleY += 27;
+        }
 
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean mouseClicked(
+            double mouseX,
+            double mouseY,
+            int button
+    ) {
+        if (button != 0) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+
+        int x = panelX;
+        int y = panelY;
+
+        // Выбор категории
+        Module.Category[] categories = Module.Category.values();
+        int categoryX = x + 15;
+
+        for (Module.Category category : categories) {
+
+            if (mouseX >= categoryX
+                    && mouseX <= categoryX + 82
+                    && mouseY >= y + 60
+                    && mouseY <= y + 86) {
+
+                selectedCategory = category;
+                return true;
+            }
+
+            categoryX += 88;
+        }
+
+        // Переключение модулей
+        int moduleY = y + 105;
+
+        for (Module module :
+                ModuleManager.getModules(selectedCategory)) {
+
+            if (mouseX >= x + 15
+                    && mouseX <= x + 365
+                    && mouseY >= moduleY
+                    && mouseY <= moduleY + 22) {
+
+                module.toggle();
+                ConfigManager.save();
+                return true;
+            }
+
+            moduleY += 27;
+        }
+
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
