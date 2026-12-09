@@ -1,9 +1,9 @@
+
 package dev.vimerok.visuals;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -24,8 +24,11 @@ public class ConfigManager {
     public static void init() {
         try {
             Files.createDirectories(CONFIG_DIR);
+
             createIfMissing(MAIN_CONFIG);
             createIfMissing(MODULE_CONFIG);
+
+            settings.clear();
 
             load(MAIN_CONFIG);
             load(MODULE_CONFIG);
@@ -74,7 +77,9 @@ public class ConfigManager {
     }
 
     public static boolean getBoolean(String key, boolean fallback) {
-        return Boolean.parseBoolean(get(key, String.valueOf(fallback)));
+        return Boolean.parseBoolean(
+                get(key, String.valueOf(fallback))
+        );
     }
 
     public static void set(String key, String value) {
@@ -82,38 +87,43 @@ public class ConfigManager {
     }
 
     public static void save() {
-        try {
-            StringBuilder output = new StringBuilder();
-            String currentSection = "";
+        saveFile(MAIN_CONFIG, "Vimerok.");
+        saveFile(MODULE_CONFIG, "Modules.");
+    }
 
-            for (Map.Entry<String, String> entry : settings.entrySet()) {
-                String[] parts = entry.getKey().split("\\.", 2);
+    private static void saveFile(Path path, String prefix) {
+        StringBuilder output = new StringBuilder();
+        String currentSection = "";
 
-                if (parts.length != 2) continue;
-
-                String section = parts[0];
-
-                if (!section.equals(currentSection)) {
-                    currentSection = section;
-                    output.append("\n[").append(section).append("]\n");
-                }
-
-                output.append(parts[1])
-                        .append("=")
-                        .append(entry.getValue())
-                        .append("\n");
+        for (Map.Entry<String, String> entry : settings.entrySet()) {
+            if (!entry.getKey().startsWith(prefix)) {
+                continue;
             }
 
-            Files.writeString(
-                    MAIN_CONFIG,
-                    output.toString(),
-                    StandardOpenOption.CREATE,
-                    StandardOpenOption.TRUNCATE_EXISTING
-            );
+            String remaining = entry.getKey().substring(prefix.length());
+            String[] parts = remaining.split("\\.", 2);
 
-            System.out.println("[Vimerok] Config saved!");
+            if (parts.length != 2) {
+                continue;
+            }
+
+            String section = parts[0];
+
+            if (!section.equals(currentSection)) {
+                currentSection = section;
+                output.append("\n[").append(section).append("]\n");
+            }
+
+            output.append(parts[1])
+                    .append("=")
+                    .append(entry.getValue())
+                    .append("\n");
+        }
+
+        try {
+            Files.writeString(path, output.toString());
         } catch (IOException e) {
             System.err.println("[Vimerok] Save error: " + e.getMessage());
         }
     }
-                                         }
+}
